@@ -5,11 +5,12 @@
 
 ## Installing
 
-Use the 1.x release line for the original token-based logger. Version 1.6 adds
-support for Laravel 12 and 13. Existing v1.5 configurations work unchanged.
+Version 1.6.1 supports Laravel 11, 12 and 13 only. Laravel 11 and 12 require
+PHP 8.2 or later. Laravel 13 requires PHP 8.3 or later. Existing v1.5 token
+configurations work unchanged.
 
 ```shell
-composer require "augusl/laravel-feishu-logging:^1.6"
+composer require "augusl/laravel-feishu-logging:^1.6.1"
 ```
 
 ## Usage
