@@ -5,13 +5,34 @@
 
 ## Installing
 
+Use the 1.x release line for the original token-based logger. Version 1.6 adds
+support for Laravel 12 and 13. Existing v1.5 configurations work unchanged.
+
 ```shell
-$ composer require nilsir/laravel-feishu-logging -vvv
+composer require "augusl/laravel-feishu-logging:^1.6"
 ```
 
 ## Usage
 
-TODO
+Set `FEISHU_LOGGER_BOT_TOKEN` in `.env` to the last segment of your bot's webhook URL.
+Add the following entry to `channels` in `config/logging.php`.
+
+```php
+'feishu' => [
+    'driver' => 'custom',
+    'via' => \Nilsir\LaravelFeishuLogging\FeishuLogger::class,
+    'level' => 'warning',
+],
+```
+
+Use the channel's `token` option to override the default token for a specific bot.
+No database migration is required.
+
+```php
+use Illuminate\Support\Facades\Log;
+
+Log::channel('feishu')->error('Payment failed', ['order_id' => 123]);
+```
 
 ## Contributing
 
