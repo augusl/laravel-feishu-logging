@@ -10,9 +10,7 @@
 
 namespace Nilsir\LaravelFeishuLogging;
 
-use Illuminate\Foundation\Application as LaravelApplication;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Lumen\Application as LumenApplication;
 
 /**
  * Class FeishuLoggerServiceProvider.
@@ -24,8 +22,7 @@ class FeishuLoggerServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $path = __DIR__ . '/config/feishu-logger.php';
-        $this->mergeConfigFrom($path, 'feishu-logger');
+        $this->mergeConfigFrom(__DIR__.'/config/feishu-logger.php', 'feishu-logger');
     }
 
     /**
@@ -35,12 +32,10 @@ class FeishuLoggerServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $path = __DIR__ . '/config/feishu-logger.php';
-        if ($this->app instanceof LaravelApplication && $this->app->runningInConsole()) {
-            $this->publishes([$path => config_path('feishu-logger.php')], 'feishu-logger.php');
-        } elseif ($this->app instanceof LumenApplication) {
-            $this->app->configure('feishu-logger');
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                __DIR__.'/config/feishu-logger.php' => config_path('feishu-logger.php'),
+            ], 'feishu-logger.php');
         }
-        $this->mergeConfigFrom($path, 'feishu-logger');
     }
 }

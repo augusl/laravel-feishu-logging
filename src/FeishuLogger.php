@@ -23,18 +23,19 @@ class FeishuLogger
      */
     public function __invoke(array $config): Logger
     {
-        $feishuHandler = new FeishuHandler();
-        $feishuHandler->setBubble($config['bubble'] ?? true);
-        $feishuHandler->setLevel($config['level'] ?? 'debug');
+        $feishuHandler = new FeishuHandler($config['level'] ?? 'debug', $config['bubble'] ?? true);
         $dateFormat = $config['date_format'] ?? config('feishu-logger.date_format');
-        $feishuHandler->setFormatter(
-            new NormalizerFormatter($dateFormat)
-        );
-        $token = $config['token'] ?? config('feishu-logger.token');
-        $feishuHandler->setWebhook('https://open.feishu.cn/open-apis/bot/v2/hook/'.$token);
+        $feishuHandler->setFormatter(new NormalizerFormatter($dateFormat));
 
-        return new Logger(config('app.name'),
-            [$feishuHandler]
-        );
+        $token = trim((string) ($config['token'] ?? config('feishu-logger.token')));
+        if ($token !== '' && $token !== 'YOUR-CUSTOM-BOT-TOKEN') {
+            $feishuHandler->setWebhook('https://open.feishu.cn/open-apis/bot/v2/hook/'.$token);
+        } elseif (function_exists('error_log')) {
+            error_log('[laravel-feishu-logging] Missing bot token, channel disabled.');
+        }
+
+        $name = $config['name'] ?? config('app.name') ?? 'laravel';
+
+        return new Logger((string) $name, [$feishuHandler]);
     }
 }

@@ -5,12 +5,12 @@
 
 ## Installing
 
-Version 1.6.1 supports Laravel 11, 12 and 13 only. Laravel 11 and 12 require
+Version 1.6.2 supports Laravel 11, 12 and 13 only. Laravel 11 and 12 require
 PHP 8.2 or later. Laravel 13 requires PHP 8.3 or later. Existing v1.5 token
 configurations work unchanged.
 
 ```shell
-composer require "augusl/laravel-feishu-logging:^1.6.1"
+composer require "augusl/laravel-feishu-logging:^1.6.2"
 ```
 
 ## Usage
@@ -34,6 +34,27 @@ use Illuminate\Support\Facades\Log;
 
 Log::channel('feishu')->error('Payment failed', ['order_id' => 123]);
 ```
+
+## Delivery behavior
+
+The handler sends one synchronous request per log entry. It allows one second
+to connect and three seconds in total. It does not follow redirects or retry.
+A successful delivery requires an HTTP 2xx response with `code` equal to zero
+or the legacy `StatusCode` equivalent.
+
+Successful deliveries honor `bubble`. A failed delivery lets the next handler
+run even when `bubble` is false. The PHP error log receives a short diagnostic
+without the webhook URL, original log message or response body. Keep a local
+channel in your stack if you need a copy when Feishu is unavailable.
+
+Top-level exceptions include the class, message, code, file name and line.
+Stack traces and Laravel Context metadata are omitted. Only pass information
+that is safe to share with the group.
+
+## Testing
+
+From a Git checkout, run `composer install` and `composer test` with the same
+PHP version. The tests use a mock HTTP client and require no bot token.
 
 ## Contributing
 
